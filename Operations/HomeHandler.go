@@ -6,7 +6,8 @@ import (
 )
 
 type ArtistsPageData struct {
-	Artists []Artist
+	Artists   []Artist
+	Locations []Location
 }
 
 func HomeHandler(w http.ResponseWriter, r *http.Request) {
@@ -25,23 +26,26 @@ func HomeHandler(w http.ResponseWriter, r *http.Request) {
 		ServeErrorPage(w, r, 500)
 		return
 	}
-
+	locations, err := FetchLocations()
+	if err != nil {
+		ServeErrorPage(w, r, 500)
+		return
+	}
 	// Prepare the data with only artist images for the home page
 	data := ArtistsPageData{
-		Artists: artists,
+		Artists:   artists,
+		Locations: locations,
 	}
 
 	// Parse and execute the template for the homepage (artist images)
 	tmpl, err := template.ParseFiles("templates/index.html")
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		http.ServeFile(w, r, "Error/500.html")
+		ServeErrorPage(w, r, 500)
 		return
 	}
 	err = tmpl.Execute(w, data)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		http.ServeFile(w, r, "Error/500.html")
+		ServeErrorPage(w, r, 500)
 		return
 	}
 }

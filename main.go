@@ -11,7 +11,7 @@ import (
 func main() {
 	http.HandleFunc("/", x.HomeHandler)               // Main page showing images & names
 	http.HandleFunc("/Artist", x.ArtistDetailHandler) // Artist detail page
-
+	http.HandleFunc("/searchBar", x.SearchBar)
 	http.HandleFunc("/static/", x.StaticHandler)
 	fmt.Println("http://localhost:8080")
 	err := http.ListenAndServe(":8080", nil)
